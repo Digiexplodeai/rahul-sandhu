@@ -12,13 +12,15 @@ export async function GET(request: Request) {
 
   if (format === "csv") {
     // Generate CSV export
-    const headers = ["Lead ID", "Patient Name", "Phone", "Email", "Location", "Cancer Type", "Status", "Source", "Date Submitted", "Message", "Notes"];
+    const headers = ["Lead ID", "Patient Name", "Phone", "Email", "Location", "Preferred Date", "Preferred Time", "Cancer Type", "Status", "Source", "Date Submitted", "Message", "Notes"];
     const rows = items.map((e) => [
       `"${e.id}"`,
       `"${(e.patient_name || "").replace(/"/g, '""')}"`,
       `"${(e.phone || "").replace(/"/g, '""')}"`,
       `"${(e.email || "").replace(/"/g, '""')}"`,
-      `"${(e.preferred_location || "").replace(/"/g, '""')}"`,
+      `"${(e.preferred_location || "Shalby Hospital, Mohali").replace(/"/g, '""')}"`,
+      `"${(e.preferred_date || "").replace(/"/g, '""')}"`,
+      `"${(e.preferred_time || "").replace(/"/g, '""')}"`,
       `"${(e.cancer_type || "").replace(/"/g, '""')}"`,
       `"${(e.status || "").replace(/"/g, '""')}"`,
       `"${(e.source || "").replace(/"/g, '""')}"`,

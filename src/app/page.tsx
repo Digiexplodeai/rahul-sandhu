@@ -8,6 +8,7 @@ import AboutSection from "@/components/home/AboutSection";
 import SpecialtiesSection from "@/components/home/SpecialtiesSection";
 import ExpertiseApproachSection from "@/components/home/ExpertiseApproachSection";
 import ConfidenceEducationSection from "@/components/home/ConfidenceEducationSection";
+import PracticeLocationsSection from "@/components/home/PracticeLocationsSection";
 import ClinicContactSection from "@/components/home/ClinicContactSection";
 import DoctorSchema from "@/components/seo/DoctorSchema";
 import {
@@ -123,7 +124,10 @@ export default async function HomePage() {
         />
       )}
 
-      {/* SECTION 7 — Consultation & Practice Locations (Shalby Hospital + Appointment Form) */}
+      {/* SECTION 7 — Our Practice Locations (Shalby Hospital & Umeed Clinic) */}
+      <PracticeLocationsSection />
+
+      {/* SECTION 8 — Consultation & Practice Locations (Shalby Hospital + Umeed Clinic + Appointment Form) */}
       {visibility.contact !== false && (
         <ClinicContactSection settings={settings} />
       )}

@@ -243,7 +243,7 @@ export default function DesardaTreatmentPage() {
             "acceptedAnswer": {
               "@type": "Answer",
               "text":
-                "Clinical consultations and surgical assessments are conducted at Shalby Hospital, Phase 9, Sector 63, SAS Nagar, Mohali, Punjab.",
+                "Clinical consultations and surgical assessments are conducted at Shalby Hospital (Phase 9, Sector 63) and Umeed Clinic (HIG 645, Phase 11), Mohali, Punjab.",
             },
           },
         ],
@@ -454,7 +454,7 @@ export default function DesardaTreatmentPage() {
               <div className="border-t border-[#E2E7E4] pt-3 text-left space-y-2 text-xs text-[#5C707A]">
                 <div className="flex items-start gap-2">
                   <MapPin className="w-3.5 h-3.5 text-[#17665F] shrink-0 mt-0.5" />
-                  <span>Shalby Hospital, Phase 9, Sector 63, SAS Nagar, Mohali</span>
+                  <span>Shalby Hospital (Phase 9) &amp; Umeed Clinic (Phase 11), Mohali</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <Clock className="w-3.5 h-3.5 text-[#17665F] shrink-0" />
@@ -835,7 +835,7 @@ export default function DesardaTreatmentPage() {
             </h2>
             <div className="text-sm text-[#283941] leading-relaxed space-y-3 font-sans">
               <p>
-                Comprehensive clinical assessment and hernia evaluation are conducted at <strong>Shalby Hospital, Mohali</strong> (Sector 63, SAS Nagar). During an evaluation:
+                Comprehensive clinical assessment and hernia evaluation are conducted at <strong>Shalby Hospital, Mohali</strong> (Phase 9, Sector 63) and <strong>Umeed Clinic</strong> (Phase 11, Mohali). During an evaluation:
               </p>
               <ul className="list-disc pl-5 space-y-1.5 text-[#283941]/90">
                 <li>A thorough physical examination is performed to assess the hernia type, size, and reducibility</li>
@@ -894,7 +894,7 @@ export default function DesardaTreatmentPage() {
                 },
                 {
                   q: "Where can I discuss inguinal hernia treatment in Mohali?",
-                  a: "Clinical consultations and surgical assessments are conducted at Shalby Hospital, Phase 9, Sector 63, SAS Nagar, Mohali, Punjab.",
+                  a: "Clinical consultations and surgical assessments are conducted at Shalby Hospital (Phase 9, Sector 63) and Umeed Clinic (HIG 645, Phase 11), Mohali, Punjab.",
                 },
               ].map((faq, idx) => (
                 <details
@@ -1029,7 +1029,7 @@ export default function DesardaTreatmentPage() {
               Schedule Your Inguinal Hernia Consultation in Mohali
             </h3>
             <p className="text-xs sm:text-sm text-[#D6DFE4]/85 mt-1 max-w-2xl">
-              Discuss your symptoms, clinical examination findings, and personalized repair options with Lt Col (Dr) Rahul Sandhu at Shalby Hospital, Mohali.
+              Discuss your symptoms, clinical examination findings, and personalized repair options with Lt Col (Dr) Rahul Sandhu at Shalby Hospital (Phase 9) or Umeed Clinic (Phase 11), Mohali.
             </p>
           </div>
           <div className="flex items-center gap-3 shrink-0">

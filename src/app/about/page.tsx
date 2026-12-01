@@ -45,10 +45,10 @@ export default function AboutPage() {
       desc: "Diplomate of National Board credential certifying national surgical competence.",
     },
     {
-      title: "Minimal Access Surgery Fellowship",
-      institution: "Medicity Gurgaon & IAGES (FIAGES)",
+      title: "Minimal Access Surgery Fellowships (FIAGES, FMAS, DMAS)",
+      institution: "Medicity Gurgaon, IAGES & AMASI",
       period: "2022",
-      desc: "Specialized fellowship in advanced laparoscopic oncology and keyhole procedures.",
+      desc: "Specialized fellowships in advanced laparoscopic, minimal access, and keyhole surgical procedures (FIAGES, FMAS, DMAS).",
     },
     {
       title: "Infection Control & Antimicrobial Stewardship",
@@ -196,10 +196,13 @@ export default function AboutPage() {
 
                 <FadeUp delay={0.35}>
                   <h3 className="font-serif text-xl font-bold text-[#142B3D] pt-2">
-                    Philosophy of Patient Care
+                    Philosophy of Patient Care &amp; Umeed Clinic
                   </h3>
                   <p className="mt-2">
                     Dr. Sandhu believes in unrushed, transparent communication. Every patient is guided through their staging, biopsy results, surgical approach, and postoperative recovery plan with utmost clarity and genuine empathy.
+                  </p>
+                  <p className="mt-2">
+                    As a <strong className="text-[#142B3D]">Consultant General and Laparoscopic Surgeon and Oncosurgeon</strong> (MBBS, MS (AFMC Pune), DNB, Fellowship in Surgical Oncology from TMH, FIAGES, FMAS, DMAS), Dr. Sandhu has also started <strong className="text-[#142B3D]">Umeed Clinic</strong> in Phase 11, Mohali, offering complete healthcare, preventive wellness, and cancer care alongside his daytime practice at Shalby Hospital, Mohali.
                   </p>
                 </FadeUp>
               </div>
@@ -277,7 +280,7 @@ export default function AboutPage() {
                 Schedule a Consultation with Dr. Rahul Sandhu
               </h3>
               <p className="text-xs sm:text-sm text-[#D6DFE4]/80 mt-1">
-                Available for outpatient consultations at Shalby Hospital, Mohali.
+                Available for outpatient consultations at Shalby Hospital (Phase 9) and Umeed Clinic (Phase 11), Mohali.
               </p>
             </div>
             <Link

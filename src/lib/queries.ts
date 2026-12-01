@@ -104,6 +104,7 @@ export interface Enquiry {
   phone: string;
   email: string;
   preferred_date: string;
+  preferred_time?: string;
   preferred_location: string;
   cancer_type: string;
   message: string;
@@ -614,15 +615,16 @@ export function createEnquiry(enquiry: Omit<Enquiry, "id" | "status" | "created_
   const created_at = new Date().toISOString();
   db.prepare(`
     INSERT INTO enquiries 
-    (id, patient_name, phone, email, preferred_date, preferred_location, cancer_type, message, status, source, notes, created_at, updated_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    (id, patient_name, phone, email, preferred_date, preferred_time, preferred_location, cancer_type, message, status, source, notes, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     id,
     enquiry.patient_name,
     enquiry.phone,
     enquiry.email || "",
     enquiry.preferred_date || "",
-    enquiry.preferred_location || "",
+    enquiry.preferred_time || "",
+    enquiry.preferred_location || "Shalby Hospital, Mohali",
     enquiry.cancer_type || "",
     enquiry.message || "",
     status,

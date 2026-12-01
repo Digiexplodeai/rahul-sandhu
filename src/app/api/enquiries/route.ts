@@ -52,6 +52,7 @@ export async function POST(request: Request) {
       phone: phone,
       email: (body.email || "").trim(),
       preferred_date: (body.preferred_date || "").trim(),
+      preferred_time: (body.preferred_time || "").trim(),
       preferred_location: (body.preferred_location || "Shalby Hospital, Mohali").trim(),
       cancer_type: (body.cancer_type || body.speciality || body.treatment || "General Consultation").trim(),
       message: (body.message || "").trim(),

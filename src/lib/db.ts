@@ -175,6 +175,7 @@ export function initDb() {
       phone TEXT,
       email TEXT,
       preferred_date TEXT,
+      preferred_time TEXT DEFAULT '',
       preferred_location TEXT,
       cancer_type TEXT,
       message TEXT,
@@ -249,6 +250,7 @@ export function initDb() {
   try { db.exec("ALTER TABLE enquiries ADD COLUMN source TEXT DEFAULT 'website'"); } catch {}
   try { db.exec("ALTER TABLE enquiries ADD COLUMN notes TEXT DEFAULT ''"); } catch {}
   try { db.exec("ALTER TABLE enquiries ADD COLUMN updated_at TEXT"); } catch {}
+  try { db.exec("ALTER TABLE enquiries ADD COLUMN preferred_time TEXT DEFAULT ''"); } catch {}
   try { db.exec("ALTER TABLE testimonials ADD COLUMN consent_given INTEGER DEFAULT 1"); } catch {}
   try { db.exec("ALTER TABLE testimonials ADD COLUMN image TEXT DEFAULT ''"); } catch {}
   try { db.exec("ALTER TABLE testimonials ADD COLUMN order_num INTEGER DEFAULT 0"); } catch {}

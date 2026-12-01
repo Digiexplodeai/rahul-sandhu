@@ -165,7 +165,7 @@ export default function PatientResourcesPage() {
                 Schedule Your Consultation
               </h3>
               <p className="text-xs sm:text-sm text-[#D6DFE4]/80 mt-1">
-                Personalized evaluation with Lt Col (Dr) Rahul Sandhu at Shalby Hospital, Mohali.
+                Personalized evaluation with Lt Col (Dr) Rahul Sandhu at Shalby Hospital (Phase 9) and Umeed Clinic (Phase 11), Mohali.
               </p>
             </div>
             <Link

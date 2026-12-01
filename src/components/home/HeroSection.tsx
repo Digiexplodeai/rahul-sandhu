@@ -2,8 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowRight, Calendar, Stethoscope } from "lucide-react";
+import { ArrowRight, Calendar, Stethoscope, MapPin } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
+import { PRACTICE_LOCATIONS, UMEED_LOCATION } from "@/lib/locations";
 
 interface HeroSectionProps {
   eyebrow?: string;
@@ -228,10 +229,21 @@ export default function HeroSection({
                 <span className="font-semibold text-white">Lt Col (Dr) Rahul Sandhu</span>
                 <span className="text-[#D6DFE4]/70">• Senior Consultant</span>
               </div>
-              <div className="flex items-center gap-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#45DDC8]" />
-                <span>Shalby Hospital, Mohali</span>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+                {PRACTICE_LOCATIONS.map((loc) => (
+                  <div key={loc.id} className="flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#45DDC8]" />
+                    <span>{loc.name}</span>
+                  </div>
+                ))}
               </div>
+              <Link
+                href="/?location=umeed#contact"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#17665F]/45 hover:bg-[#17665F]/70 border border-[#45DDC8]/35 text-[#EEF2F1] text-[11px] font-medium transition-colors"
+              >
+                <MapPin className="w-3 h-3 text-[#45DDC8]" />
+                <span>Now Open: {UMEED_LOCATION.name}</span>
+              </Link>
             </motion.div>
 
           </div>
@@ -340,11 +352,20 @@ export default function HeroSection({
           </div>
 
           {/* Practice Affiliations */}
-          <div className="pt-3 border-t border-white/15 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-[#D6DFE4]/85">
-            <div className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#45DDC8]" />
-              <span>Shalby Hospital, Mohali</span>
-            </div>
+          <div className="pt-3 border-t border-white/15 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#D6DFE4]/85">
+            {PRACTICE_LOCATIONS.map((loc) => (
+              <div key={loc.id} className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#45DDC8]" />
+                <span>{loc.name}</span>
+              </div>
+            ))}
+            <Link
+              href="/?location=umeed#contact"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#17665F]/45 border border-[#45DDC8]/35 text-[#EEF2F1] text-[11px] font-medium"
+            >
+              <MapPin className="w-3 h-3 text-[#45DDC8]" />
+              <span>Now Open: {UMEED_LOCATION.name}</span>
+            </Link>
           </div>
 
         </div>

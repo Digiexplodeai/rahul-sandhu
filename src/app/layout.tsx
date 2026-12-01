@@ -1,7 +1,15 @@
 import type { Metadata, Viewport } from "next";
+import { Noto_Sans_Gurmukhi } from "next/font/google";
 import "./globals.css";
 import FloatingMobileBar from "@/components/layout/FloatingMobileBar";
 import AppointmentModal from "@/components/appointment/AppointmentModal";
+
+const notoSansGurmukhi = Noto_Sans_Gurmukhi({
+  subsets: ["gurmukhi"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-gurmukhi",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://drrahulsandhu.com"),
@@ -13,7 +21,7 @@ export const metadata: Metadata = {
     template: "%s | Lt Col (Dr) Rahul Sandhu",
   },
   description:
-    "Lt Col (Dr) Rahul Sandhu is an expert Surgical Oncologist with over 15 years of experience in advanced cancer surgery, trauma care, and military medicine. Former Armed Forces Surgical Specialist & Fellowship Trained at HBCHRC.",
+    "Lt Col (Dr) Rahul Sandhu is a Consultant General and Laparoscopic Surgeon and Surgical Oncologist with 15+ years of experience. Practising at Shalby Hospital, Mohali and Umeed Clinic, Phase 11, Mohali.",
   keywords: [
     "Lt Col Dr Rahul Sandhu",
     "Dr Rahul Sandhu",
@@ -24,6 +32,10 @@ export const metadata: Metadata = {
     "Breast Cancer Surgeon Mohali",
     "Minimally Invasive Cancer Surgery",
     "Shalby Hospital Mohali Oncologist",
+    "Umeed Clinic Mohali",
+    "Surgeon in Phase 11 Mohali",
+    "General and Laparoscopic Surgeon Mohali",
+    "Cancer Clinic Mohali",
   ],
   authors: [{ name: "Lt Col (Dr) Rahul Sandhu" }],
   creator: "Lt Col (Dr) Rahul Sandhu",
@@ -87,7 +99,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="scroll-smooth">
+    <html lang="en" className={`scroll-smooth ${notoSansGurmukhi.variable}`}>
       <body className="min-h-screen flex flex-col bg-[#FAFBF9] text-[#283941] antialiased selection:bg-[#17665F]/15 selection:text-[#142B3D]">
         {children}
         <FloatingMobileBar />

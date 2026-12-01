@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Phone, Mail } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
+import { PRACTICE_LOCATIONS, DOCTOR_CREDENTIALS } from "@/lib/locations";
 
 export default function Footer() {
   const shouldReduceMotion = useReducedMotion();
@@ -152,27 +153,42 @@ export default function Footer() {
             </h4>
 
             <div className="space-y-2.5 text-xs">
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10">
-                <p className="font-semibold text-[#FAFBF9]">Shalby Hospital, Mohali</p>
-                <p className="text-[11px] text-[#D6DFE4]/70 mt-0.5">Phase 9, Sector 63, SAS Nagar</p>
-                <p className="text-[11px] text-[#EEF2F1] mt-1 font-medium">Mon – Sat: 9:00 AM – 5:00 PM</p>
-              </div>
+              {PRACTICE_LOCATIONS.map((loc) => (
+                <div key={loc.id} className="p-3 rounded-xl bg-white/5 border border-white/10">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-semibold text-[#FAFBF9]">{loc.name}</p>
+                    {loc.isNew && (
+                      <span className="px-1.5 py-0.5 rounded bg-[#17665F] text-white text-[9px] font-semibold uppercase tracking-wider shrink-0">
+                        {loc.badge}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-[#D6DFE4]/70 mt-0.5">{loc.shortAddress}</p>
+                  <div className="text-[11px] text-[#EEF2F1] mt-1 font-medium space-y-0.5">
+                    {loc.timings.map((t) => (
+                      <p key={t.days}>
+                        {t.days}: {t.hours}
+                      </p>
+                    ))}
+                  </div>
+                </div>
+              ))}
             </div>
 
             <div className="pt-2 space-y-1.5 text-xs">
               <a
-                href="tel:+919888970519"
+                href={DOCTOR_CREDENTIALS.phoneHref}
                 className="flex items-center gap-2 text-[#FAFBF9] hover:text-[#EEF2F1] transition-colors"
               >
                 <Phone className="w-3.5 h-3.5 text-[#17665F]" />
-                <span className="font-semibold">+91 98889 70519</span>
+                <span className="font-semibold">{DOCTOR_CREDENTIALS.phone}</span>
               </a>
               <a
-                href="mailto:drsand.rahul@gmail.com"
+                href={`mailto:${DOCTOR_CREDENTIALS.email}`}
                 className="flex items-center gap-2 text-[#D6DFE4]/80 hover:text-white transition-colors"
               >
                 <Mail className="w-3.5 h-3.5 text-[#17665F]" />
-                <span>drsand.rahul@gmail.com</span>
+                <span>{DOCTOR_CREDENTIALS.email}</span>
               </a>
             </div>
           </motion.div>

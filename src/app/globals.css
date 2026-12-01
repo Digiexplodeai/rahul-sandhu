@@ -5,6 +5,10 @@
   font-family: 'Caveat', cursive, sans-serif;
 }
 
+.font-gurmukhi {
+  font-family: var(--font-gurmukhi), sans-serif;
+}
+
 :root {
   /* ═══════════════════════════════════════════════════════════════
      QUIET LUXURY HEALTHCARE DESIGN SYSTEM

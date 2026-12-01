@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Phone,
   MapPin,
@@ -10,8 +10,19 @@ import {
   CheckCircle2,
   Loader2,
   Calendar,
+  AlertCircle,
 } from "lucide-react";
 import { motion, useReducedMotion } from "framer-motion";
+import {
+  PRACTICE_LOCATIONS,
+  SHALBY_LOCATION,
+  UMEED_LOCATION,
+  ONLINE_CONSULTATION_OPTION,
+  DOCTOR_CREDENTIALS,
+  getLocationByValue,
+  getLocationTimingsHelper,
+  getTimeSlotsForLocation,
+} from "@/lib/locations";
 
 interface ClinicContactSectionProps {
   settings?: Record<string, string>;
@@ -21,55 +32,164 @@ export default function ClinicContactSection({ settings }: ClinicContactSectionP
   const shouldReduceMotion = useReducedMotion();
   const luxuryEase = [0.22, 1, 0.36, 1] as const;
 
-  const clinic1Name = settings?.clinic1_name || "Shalby Multi-Specialty Hospital";
-  const clinic1Address = settings?.clinic1_address || "Sector 63, Phase 9, SAS Nagar, Mohali, Punjab 160062";
-  const clinic1Timings = settings?.clinic1_timings || "Mon – Sat: 9:00 AM – 5:00 PM";
-  const clinic1Map = settings?.clinic1_map_url || "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3431.2586712398453!2d76.73238697626297!3d30.682914088686127!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390fef9302e1c4ef%3A0xc3cf8e87d84f9ffb!2sShalby%20Multi-Specialty%20Hospital%20Mohali!5e0!3m2!1sen!2sin!4v1714000000000!5m2!1sen!2sin";
+  const [selectedTabId, setSelectedTabId] = useState<"shalby" | "umeed">("shalby");
 
-  const directPhone = settings?.topbar_phone || "+91 98889 70519";
+  const activeLocation =
+    PRACTICE_LOCATIONS.find((l) => l.id === selectedTabId) || SHALBY_LOCATION;
+
+  const displayAddress =
+    selectedTabId === "shalby" && settings?.clinic1_address
+      ? settings.clinic1_address
+      : activeLocation.address;
+
+  const displayMapUrl =
+    selectedTabId === "shalby" && settings?.clinic1_map_url
+      ? settings.clinic1_map_url
+      : activeLocation.mapsEmbedUrl;
+
+  const directPhone = settings?.topbar_phone || DOCTOR_CREDENTIALS.phone;
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSent, setIsSent] = useState(false);
+  const [submittedSummary, setSubmittedSummary] = useState<{
+    location: string;
+    timings: string;
+  } | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
+
   const [form, setForm] = useState({
     patient_name: "",
     phone: "",
     email: "",
-    preferred_location: "Shalby Hospital, Mohali",
+    preferred_location: SHALBY_LOCATION.selectValue,
+    preferred_date: "",
+    preferred_time: "",
     cancer_type: "General Cancer Consultation",
     message: "",
   });
 
+  // Sync URL ?location=umeed and custom events from location cards
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const locParam = params.get("location")?.toLowerCase();
+      if (locParam === "umeed") {
+        queueMicrotask(() => {
+          setSelectedTabId("umeed");
+          setForm((prev) => ({
+            ...prev,
+            preferred_location: UMEED_LOCATION.selectValue,
+            preferred_time: "",
+          }));
+        });
+      }
+
+      const handleSelectLocation = (event: Event) => {
+        const customEvent = event as CustomEvent<{ location?: string }>;
+        const locValue = customEvent.detail?.location;
+        if (!locValue) return;
+        const matched = getLocationByValue(locValue);
+        if (matched) {
+          setSelectedTabId(matched.id);
+          setForm((prev) => ({
+            ...prev,
+            preferred_location: matched.selectValue,
+            preferred_time: "",
+          }));
+        }
+      };
+
+      window.addEventListener("select-practice-location", handleSelectLocation);
+      return () => {
+        window.removeEventListener("select-practice-location", handleSelectLocation);
+      };
+    }
+  }, []);
+
+  const slotInfo = getTimeSlotsForLocation(form.preferred_location, form.preferred_date);
+  const timingsHelper = getLocationTimingsHelper(form.preferred_location);
+
+  const handleLocationChange = (newLocation: string) => {
+    setValidationError(null);
+    setForm((prev) => ({
+      ...prev,
+      preferred_location: newLocation,
+      preferred_time: "",
+    }));
+    const matched = getLocationByValue(newLocation);
+    if (matched) {
+      setSelectedTabId(matched.id);
+    }
+  };
+
+  const handleDateChange = (newDate: string) => {
+    setValidationError(null);
+    setForm((prev) => ({
+      ...prev,
+      preferred_date: newDate,
+      preferred_time: "",
+    }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setValidationError(null);
+
+    if (slotInfo.isClosedOnSelectedDate) {
+      setValidationError(
+        slotInfo.closedMessage ||
+          "Selected clinic is closed on this date. Please choose another date or clinic."
+      );
+      return;
+    }
+
     setIsSubmitting(true);
+    const chosenLocation = form.preferred_location;
+    const chosenTimings = getLocationTimingsHelper(chosenLocation);
+
     try {
       const res = await fetch("/api/enquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          source: "home-contact-section",
+        }),
       });
       if (res.ok) {
+        setSubmittedSummary({
+          location: chosenLocation,
+          timings: chosenTimings,
+        });
         setIsSent(true);
         setForm({
           patient_name: "",
           phone: "",
           email: "",
-          preferred_location: "Shalby Hospital, Mohali",
+          preferred_location: chosenLocation,
+          preferred_date: "",
+          preferred_time: "",
           cancer_type: "General Cancer Consultation",
           message: "",
         });
       } else {
-        alert("Submission error. Please call +91 98889 70519 directly.");
+        const errData = await res.json().catch(() => null);
+        setValidationError(
+          errData?.error || "Submission error. Please call +91 98889 70519 directly."
+        );
       }
     } catch {
-      alert("Submission error. Please call +91 98889 70519 directly.");
+      setValidationError("Submission error. Please call +91 98889 70519 directly.");
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <section id="contact" className="py-16 lg:py-24 bg-[#142B3D] text-[#D5E4E9] border-b border-white/10 relative overflow-hidden dark-section">
+    <section
+      id="contact"
+      className="py-16 lg:py-24 bg-[#142B3D] text-[#D5E4E9] border-b border-white/10 relative overflow-hidden dark-section"
+    >
       {/* Ambient background glow */}
       <div
         className="absolute inset-0 pointer-events-none opacity-35"
@@ -82,8 +202,7 @@ export default function ClinicContactSection({ settings }: ClinicContactSectionP
       />
 
       <div className="max-w-[1240px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Section Header with reveal */}
+        {/* Section Header */}
         <motion.div
           initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -99,13 +218,12 @@ export default function ClinicContactSection({ settings }: ClinicContactSectionP
             Schedule a Confidential Consultation
           </h2>
           <p className="text-sm text-[#D5E4E9] mt-2 font-sans leading-relaxed">
-            Meet with Lt Col (Dr) Rahul Sandhu for clinical diagnosis, treatment planning, or an informed second surgical opinion at Shalby Hospital, Mohali.
+            Meet with Lt Col (Dr) Rahul Sandhu for clinical diagnosis, treatment planning, or an informed second surgical opinion at Shalby Hospital or Umeed Clinic, Mohali.
           </p>
         </motion.div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          
-          {/* Left: Practice Locations & Details (5 Cols) */}
+          {/* Left: Interactive Location Selector + Details (5 Cols) */}
           <motion.div
             initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
@@ -113,35 +231,90 @@ export default function ClinicContactSection({ settings }: ClinicContactSectionP
             transition={{ duration: 0.65, ease: luxuryEase }}
             className="lg:col-span-5 space-y-5"
           >
-            {/* Verified Practice Facility Card */}
+            {/* Location Toggle Tabs */}
+            <div
+              role="tablist"
+              aria-label="Practice locations"
+              className="grid grid-cols-2 gap-2 p-1.5 rounded-xl bg-[#102A3B] border border-white/15"
+            >
+              {PRACTICE_LOCATIONS.map((loc) => {
+                const isSelected = loc.id === selectedTabId;
+                return (
+                  <button
+                    key={loc.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isSelected}
+                    onClick={() => setSelectedTabId(loc.id)}
+                    className={`px-3 py-2.5 rounded-lg text-xs font-semibold transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
+                      isSelected
+                        ? "bg-[#17665F] text-white shadow-sm"
+                        : "text-[#D5E4E9]/80 hover:text-white hover:bg-white/5"
+                    }`}
+                  >
+                    <span className="truncate">
+                      {loc.id === "shalby" ? "Shalby Hospital" : "Umeed Clinic"}
+                    </span>
+                    {loc.isNew && (
+                      <span className="px-1.5 py-0.5 rounded bg-[#45DDC8]/20 text-[#45DDC8] text-[9px] font-bold uppercase tracking-wider shrink-0">
+                        New
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Active Practice Facility Card */}
             <div className="bg-[#1A3449] p-6 rounded-2xl border border-white/15 space-y-4 shadow-xl">
-              <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <div className="flex items-start justify-between gap-2 pb-3 border-b border-white/10">
                 <div>
-                  <h3 className="font-serif font-bold text-xl text-[#FFFFFF]">
-                    {clinic1Name}
-                  </h3>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h3 className="font-serif font-bold text-xl text-[#FFFFFF]">
+                      {activeLocation.name}
+                    </h3>
+                    {activeLocation.punjabiName && (
+                      <span className="font-gurmukhi text-sm text-[#45DDC8]">
+                        ({activeLocation.punjabiName})
+                      </span>
+                    )}
+                  </div>
                   <p className="text-xs text-[#45DDC8] font-medium mt-0.5">
-                    Department of Surgical Oncology
+                    {activeLocation.departmentOrPositioning}
                   </p>
+                  {activeLocation.punjabiTagline && (
+                    <p className="font-gurmukhi text-[11px] text-[#D5E4E9]/85 mt-1">
+                      {activeLocation.punjabiTagline}
+                    </p>
+                  )}
                 </div>
-                <span className="px-2.5 py-1 rounded-full bg-[#17665F]/40 border border-[#45DDC8]/30 text-[#45DDC8] text-[10px] font-semibold uppercase tracking-wider">
-                  Verified Facility
+                <span className="px-2.5 py-1 rounded-full bg-[#17665F]/40 border border-[#45DDC8]/30 text-[#45DDC8] text-[10px] font-semibold uppercase tracking-wider shrink-0">
+                  {activeLocation.badge}
                 </span>
               </div>
 
               <p className="text-xs text-[#D5E4E9] flex items-start gap-1.5">
                 <MapPin className="w-3.5 h-3.5 text-[#45DDC8] shrink-0 mt-0.5" />
-                <span>{clinic1Address}</span>
+                <span>{displayAddress}</span>
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#D5E4E9] pt-1">
-                <div className="flex items-center gap-2 bg-[#142B3D] p-3 rounded-lg border border-white/10">
-                  <Clock className="w-3.5 h-3.5 text-[#45DDC8] shrink-0" />
-                  <span>{clinic1Timings}</span>
+                <div className="flex items-start gap-2 bg-[#142B3D] p-3 rounded-lg border border-white/10">
+                  <Clock className="w-3.5 h-3.5 text-[#45DDC8] shrink-0 mt-0.5" />
+                  <div className="space-y-0.5">
+                    {activeLocation.timings.map((t) => (
+                      <p key={t.days} className="leading-snug">
+                        <span className="font-medium text-white">{t.days}:</span> {t.hours}
+                      </p>
+                    ))}
+                  </div>
                 </div>
                 <div className="flex items-center gap-2 bg-[#142B3D] p-3 rounded-lg border border-white/10">
                   <Phone className="w-3.5 h-3.5 text-[#45DDC8] shrink-0" />
-                  <a href={`tel:${directPhone.replace(/\s+/g, "")}`} className="hover:text-[#FFFFFF] text-[#D5E4E9] font-medium transition-colors">
+                  <a
+                    href={`tel:${directPhone.replace(/\s+/g, "")}`}
+                    className="hover:text-[#FFFFFF] text-[#D5E4E9] font-medium transition-colors"
+                  >
                     {directPhone}
                   </a>
                 </div>
@@ -150,20 +323,21 @@ export default function ClinicContactSection({ settings }: ClinicContactSectionP
               {/* Google Map Embed */}
               <div className="w-full h-44 rounded-xl overflow-hidden border border-white/15">
                 <iframe
-                  src={clinic1Map}
+                  key={activeLocation.id}
+                  src={displayMapUrl}
                   width="100%"
                   height="100%"
                   style={{ border: 0 }}
                   allowFullScreen={false}
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
-                  title={`${clinic1Name} Location Map`}
+                  title={`${activeLocation.name} Location Map`}
                 />
               </div>
 
               <div className="flex items-center gap-4 pt-1">
                 <a
-                  href="https://maps.google.com/?q=Shalby+Hospital+Mohali"
+                  href={activeLocation.mapsDirectionsUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#45DDC8] hover:text-[#FFFFFF] transition-colors"
@@ -177,24 +351,23 @@ export default function ClinicContactSection({ settings }: ClinicContactSectionP
             {/* Quick Contact Options */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <a
-                href="tel:+919888970519"
+                href={activeLocation.phoneHref}
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#17665F] hover:bg-[#124F4A] text-[#FFFFFF] text-xs font-semibold uppercase tracking-wider transition-all duration-200 shadow-md"
               >
                 <Phone className="w-3.5 h-3.5" />
-                <span>Call +91 98889 70519</span>
+                <span>Call {directPhone}</span>
               </a>
 
               <a
-                href="https://wa.me/919888970519?text=Hello%20Dr%20Rahul%20Sandhu,%20I%20would%20like%20to%20consult%20regarding%20an%20oncology%20case."
+                href={activeLocation.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/15 text-[#FFFFFF] border border-white/20 text-xs font-semibold uppercase tracking-wider transition-all duration-200"
               >
                 <MessageCircle className="w-3.5 h-3.5 text-[#45DDC8]" />
-                <span>WhatsApp Consultation</span>
+                <span>WhatsApp ({activeLocation.id === "shalby" ? "Shalby" : "Umeed Clinic"})</span>
               </a>
             </div>
-
           </motion.div>
 
           {/* Right: Functional Appointment Request Form (7 Cols) */}
@@ -207,7 +380,7 @@ export default function ClinicContactSection({ settings }: ClinicContactSectionP
           >
             <div className="mb-6">
               <h3 className="font-serif font-bold text-xl sm:text-2xl text-[#FFFFFF]">
-                Request an Oncology Consultation
+                Request an Appointment
               </h3>
               <p className="text-xs sm:text-sm text-[#D5E4E9] mt-1 leading-relaxed">
                 Fill out the details below. Our clinical coordinator will confirm your appointment within 2 working hours.
@@ -226,8 +399,16 @@ export default function ClinicContactSection({ settings }: ClinicContactSectionP
                 <h4 className="font-serif font-bold text-lg text-[#FFFFFF]">
                   Consultation Request Received
                 </h4>
-                <p className="text-xs sm:text-sm text-[#D5E4E9] max-w-sm mx-auto leading-relaxed">
-                  Thank you. Your enquiry has been registered in our clinical schedule. Our team will contact you shortly to confirm your consultation timing.
+                <p className="text-xs sm:text-sm text-[#D5E4E9] max-w-md mx-auto leading-relaxed">
+                  Thank you. Your enquiry has been registered in our clinical schedule
+                  {submittedSummary ? (
+                    <>
+                      {" "}
+                      for <strong className="text-white">{submittedSummary.location}</strong> (
+                      <span className="text-[#45DDC8]">{submittedSummary.timings}</span>)
+                    </>
+                  ) : null}
+                  . Our team will contact you shortly to confirm your consultation timing.
                 </p>
                 <button
                   type="button"
@@ -239,6 +420,13 @@ export default function ClinicContactSection({ settings }: ClinicContactSectionP
               </motion.div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">
+                {validationError && (
+                  <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs flex items-start gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-amber-300" />
+                    <span>{validationError}</span>
+                  </div>
+                )}
+
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-[#FFFFFF] mb-1.5">
                     Patient Full Name <span className="text-[#45DDC8]">*</span>
@@ -285,16 +473,24 @@ export default function ClinicContactSection({ settings }: ClinicContactSectionP
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-xs font-semibold uppercase tracking-wider text-[#FFFFFF] mb-1.5">
-                      Preferred Location
+                      Preferred Location <span className="text-[#45DDC8]">*</span>
                     </label>
                     <select
                       value={form.preferred_location}
-                      onChange={(e) => setForm({ ...form, preferred_location: e.target.value })}
+                      onChange={(e) => handleLocationChange(e.target.value)}
                       className="w-full px-4 py-3 rounded-xl border border-white/20 bg-[#102E3D] text-sm text-[#FFFFFF] focus:outline-none focus:border-[#45DDC8] transition-all cursor-pointer"
                     >
-                      <option value="Shalby Hospital, Mohali" className="bg-[#102E3D] text-white">Shalby Hospital, Mohali</option>
-                      <option value="Online / Video Consultation" className="bg-[#102E3D] text-white">Online / Video Consultation</option>
+                      <option value={SHALBY_LOCATION.selectValue} className="bg-[#102E3D] text-white">
+                        {SHALBY_LOCATION.selectValue}
+                      </option>
+                      <option value={UMEED_LOCATION.selectValue} className="bg-[#102E3D] text-white">
+                        {UMEED_LOCATION.selectValue}
+                      </option>
+                      <option value={ONLINE_CONSULTATION_OPTION} className="bg-[#102E3D] text-white">
+                        {ONLINE_CONSULTATION_OPTION}
+                      </option>
                     </select>
+                    <p className="text-[11px] text-[#45DDC8] mt-1.5">{timingsHelper}</p>
                   </div>
 
                   <div>
@@ -306,12 +502,65 @@ export default function ClinicContactSection({ settings }: ClinicContactSectionP
                       onChange={(e) => setForm({ ...form, cancer_type: e.target.value })}
                       className="w-full px-4 py-3 rounded-xl border border-white/20 bg-[#102E3D] text-sm text-[#FFFFFF] focus:outline-none focus:border-[#45DDC8] transition-all cursor-pointer"
                     >
-                      <option value="General Cancer Consultation" className="bg-[#102E3D] text-white">General Cancer Consultation</option>
-                      <option value="Breast Cancer Surgery" className="bg-[#102E3D] text-white">Breast Cancer Surgery</option>
-                      <option value="Colorectal & GI Surgery" className="bg-[#102E3D] text-white">Colorectal &amp; GI Surgery</option>
-                      <option value="Head & Neck Oncology" className="bg-[#102E3D] text-white">Head &amp; Neck Oncology</option>
-                      <option value="Liver or Pancreatic Tumor" className="bg-[#102E3D] text-white">Liver or Pancreatic Tumor</option>
-                      <option value="Second Opinion / Reports Review" className="bg-[#102E3D] text-white">Second Opinion / Reports Review</option>
+                      <option value="General Cancer Consultation" className="bg-[#102E3D] text-white">
+                        General Cancer Consultation
+                      </option>
+                      <option value="Breast Cancer Surgery" className="bg-[#102E3D] text-white">
+                        Breast Cancer Surgery
+                      </option>
+                      <option value="Colorectal & GI Surgery" className="bg-[#102E3D] text-white">
+                        Colorectal &amp; GI Surgery
+                      </option>
+                      <option value="Head & Neck Oncology" className="bg-[#102E3D] text-white">
+                        Head &amp; Neck Oncology
+                      </option>
+                      <option value="Liver or Pancreatic Tumor" className="bg-[#102E3D] text-white">
+                        Liver or Pancreatic Tumor
+                      </option>
+                      <option value="Desarda / Inguinal Hernia Consultation" className="bg-[#102E3D] text-white">
+                        Desarda / Inguinal Hernia Consultation
+                      </option>
+                      <option value="Second Opinion / Reports Review" className="bg-[#102E3D] text-white">
+                        Second Opinion / Reports Review
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#FFFFFF] mb-1.5">
+                      Preferred Date (Optional)
+                    </label>
+                    <input
+                      type="date"
+                      value={form.preferred_date}
+                      onChange={(e) => handleDateChange(e.target.value)}
+                      className="w-full px-4 py-3 rounded-xl border border-white/20 bg-[#102E3D] text-sm text-[#FFFFFF] focus:outline-none focus:border-[#45DDC8] transition-all"
+                    />
+                    {slotInfo.isClosedOnSelectedDate && (
+                      <p className="text-[11px] text-amber-300 mt-1.5">{slotInfo.closedMessage}</p>
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[#FFFFFF] mb-1.5">
+                      Preferred Time Slot (Optional)
+                    </label>
+                    <select
+                      value={form.preferred_time}
+                      disabled={slotInfo.isClosedOnSelectedDate}
+                      onChange={(e) => setForm({ ...form, preferred_time: e.target.value })}
+                      className="w-full px-4 py-3 rounded-xl border border-white/20 bg-[#102E3D] text-sm text-[#FFFFFF] focus:outline-none focus:border-[#45DDC8] transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      <option value="" className="bg-[#102E3D] text-white">
+                        Select time slot (Optional)
+                      </option>
+                      {slotInfo.slots.map((slot) => (
+                        <option key={slot} value={slot} className="bg-[#102E3D] text-white">
+                          {slot}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 </div>
@@ -331,7 +580,7 @@ export default function ClinicContactSection({ settings }: ClinicContactSectionP
 
                 <button
                   type="submit"
-                  disabled={isSubmitting}
+                  disabled={isSubmitting || slotInfo.isClosedOnSelectedDate}
                   className="w-full bg-[#17665F] hover:bg-[#124F4A] text-[#FFFFFF] py-3.5 rounded-full text-xs font-semibold uppercase tracking-wider transition-all duration-300 shadow-md hover:shadow-lg flex items-center justify-center gap-2 cursor-pointer active:scale-98 disabled:opacity-60"
                 >
                   {isSubmitting ? (
@@ -349,9 +598,7 @@ export default function ClinicContactSection({ settings }: ClinicContactSectionP
               </form>
             )}
           </motion.div>
-
         </div>
-
       </div>
     </section>
   );

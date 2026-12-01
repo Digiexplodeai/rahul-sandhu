@@ -108,6 +108,7 @@ export default function AdminDashboardPage() {
   const [editingFaq, setEditingFaq] = useState<Partial<FAQ> | null>(null);
   const [selectedEnquiry, setSelectedEnquiry] = useState<Enquiry | null>(null);
   const [enquiryNotesInput, setEnquiryNotesInput] = useState("");
+  const [enquiryLocationFilter, setEnquiryLocationFilter] = useState<string>("all");
 
   // Password change state
   const [currPass, setCurrPass] = useState("");
@@ -2782,7 +2783,18 @@ export default function AdminDashboardPage() {
                     Direct patient submissions from Contact page, Appointment Modal, and Clinic forms.
                   </p>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    aria-label="Filter enquiries by location"
+                    value={enquiryLocationFilter}
+                    onChange={(e) => setEnquiryLocationFilter(e.target.value)}
+                    className="bg-white border border-[#E2E7E4] hover:border-[#17665F] text-[#142B3D] px-3 py-2 rounded-xl text-xs font-semibold transition-colors shadow-xs"
+                  >
+                    <option value="all">All Locations ({enquiries.length})</option>
+                    <option value="shalby">Shalby Hospital</option>
+                    <option value="umeed">Umeed Clinic</option>
+                    <option value="online">Online / Video</option>
+                  </select>
                   <a
                     href="/api/admin/enquiries?format=csv"
                     download
@@ -2815,7 +2827,16 @@ export default function AdminDashboardPage() {
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-[#E2E7E4]/60">
-                        {enquiries.map((enq) => (
+                        {enquiries
+                          .filter((enq) => {
+                            if (enquiryLocationFilter === "all") return true;
+                            const loc = (enq.preferred_location || "Shalby Hospital").toLowerCase();
+                            if (enquiryLocationFilter === "shalby") return loc.includes("shalby");
+                            if (enquiryLocationFilter === "umeed") return loc.includes("umeed");
+                            if (enquiryLocationFilter === "online") return loc.includes("online") || loc.includes("video");
+                            return true;
+                          })
+                          .map((enq) => (
                           <tr key={enq.id} className="hover:bg-[#FAFBF9] transition-colors">
                             <td className="py-3 px-4">
                               <div className="font-semibold text-[#142B3D] text-sm">{enq.patient_name}</div>
@@ -2829,7 +2850,16 @@ export default function AdminDashboardPage() {
                               <div>{enq.phone}</div>
                               {enq.email && <div className="text-[11px] text-[#5C707A]">{enq.email}</div>}
                             </td>
-                            <td className="py-3 px-4 text-[#5C707A]">{enq.preferred_location}</td>
+                            <td className="py-3 px-4 text-[#5C707A]">
+                              <div className="font-medium text-[#142B3D]">
+                                {enq.preferred_location || "Shalby Hospital"}
+                              </div>
+                              {(enq.preferred_date || enq.preferred_time) && (
+                                <div className="text-[10px] text-[#17665F] mt-0.5">
+                                  {[enq.preferred_date, enq.preferred_time].filter(Boolean).join(" • ")}
+                                </div>
+                              )}
+                            </td>
                             <td className="py-3 px-4 text-[#142B3D]">{enq.cancer_type}</td>
                             <td className="py-3 px-4 text-[#5C707A]">
                               {new Date(enq.created_at).toLocaleString([], {
@@ -2913,8 +2943,16 @@ export default function AdminDashboardPage() {
                         )}
                         <div>
                           <span className="text-[#5C707A]">Location:</span>
-                          <p className="text-[#142B3D]">{selectedEnquiry.preferred_location}</p>
+                          <p className="text-[#142B3D]">{selectedEnquiry.preferred_location || "Shalby Hospital"}</p>
                         </div>
+                        {(selectedEnquiry.preferred_date || selectedEnquiry.preferred_time) && (
+                          <div className="col-span-2">
+                            <span className="text-[#5C707A]">Preferred Date &amp; Time:</span>
+                            <p className="text-[#142B3D]">
+                              {[selectedEnquiry.preferred_date, selectedEnquiry.preferred_time].filter(Boolean).join(" • ")}
+                            </p>
+                          </div>
+                        )}
                         <div>
                           <span className="text-[#5C707A]">Condition / Category:</span>
                           <p className="text-[#142B3D]">{selectedEnquiry.cancer_type}</p>
