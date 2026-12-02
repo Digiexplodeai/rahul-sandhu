@@ -243,7 +243,7 @@ export default function DesardaTreatmentPage() {
             "acceptedAnswer": {
               "@type": "Answer",
               "text":
-                "Clinical consultations and surgical assessments are conducted at Shalby Hospital (Phase 9, Sector 63) and Umeed Clinic (HIG 645, Phase 11), Mohali, Punjab.",
+                "Clinical consultations and surgical assessments are conducted at Shalby Hospital (Phase 9, Sector 63) and Umeed Clinic (HIG 640 A (Back Side), Phase 11), Mohali, Punjab.",
             },
           },
         ],
@@ -894,7 +894,7 @@ export default function DesardaTreatmentPage() {
                 },
                 {
                   q: "Where can I discuss inguinal hernia treatment in Mohali?",
-                  a: "Clinical consultations and surgical assessments are conducted at Shalby Hospital (Phase 9, Sector 63) and Umeed Clinic (HIG 645, Phase 11), Mohali, Punjab.",
+                  a: "Clinical consultations and surgical assessments are conducted at Shalby Hospital (Phase 9, Sector 63) and Umeed Clinic (HIG 640 A (Back Side), Phase 11), Mohali, Punjab.",
                 },
               ].map((faq, idx) => (
                 <details
