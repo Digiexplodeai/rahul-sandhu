@@ -93,9 +93,10 @@ export const PRACTICE_LOCATIONS: PracticeLocation[] = [
     phoneHref: "tel:+919888970519",
     whatsapp: "https://wa.me/919888970519?text=Hello%20Dr%20Rahul%20Sandhu,%20I%20would%20like%20to%20book%20an%20appointment%20at%20Umeed%20Clinic,%20Phase%2011,%20Mohali.",
     whatsappMessage: "Hello Dr Rahul Sandhu, I would like to book an appointment at Umeed Clinic, Phase 11, Mohali.",
-    mapsQuery: "30.680523,76.748169",
-    mapsDirectionsUrl: "https://www.google.com/maps?q=30.680523,76.748169&z=17&hl=en",
-    mapsEmbedUrl: "https://www.google.com/maps?q=30.680523,76.748169&z=17&output=embed",
+    mapsQuery: "30.680400715783684,76.74562089766546",
+    mapsDirectionsUrl: "https://www.google.com/maps?cid=13377986693851943835",
+    mapsEmbedUrl:
+      "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1715.675468476833!2d76.74562089766546!3d30.680400715783684!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x390fed48301a5c03%3A0xb9a82804b8f2939b!2sUmeed%20clinic!5e0!3m2!1sen!2sin!4v1796285817707!5m2!1sen!2sin",
     badge: "New",
     isNew: true,
     punjabiName: "ਉਮੀਦ",
