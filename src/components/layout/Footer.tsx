@@ -163,7 +163,9 @@ export default function Footer() {
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-[#D6DFE4]/70 mt-0.5">{loc.shortAddress}</p>
+                  <p className="text-[11px] text-[#D6DFE4]/70 mt-0.5">
+                    {loc.id === "umeed" ? loc.address : loc.shortAddress}
+                  </p>
                   <div className="text-[11px] text-[#EEF2F1] mt-1 font-medium space-y-0.5">
                     {loc.timings.map((t) => (
                       <p key={t.days}>
